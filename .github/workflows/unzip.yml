@@ -1,1 +1,25 @@
-
+name: Auto Unzip
+on:
+  push:
+    paths:
+      - '*.zip'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o cl0udly-mobile-main.zip
+          mv cl0udly-mobile-main/.github/workflows/release.yml ./release-workflow.txt
+          rm -rf cl0udly-mobile-main/.github
+          cp -rf cl0udly-mobile-main/. .
+          rm -rf cl0udly-mobile-main cl0udly-mobile-main.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -m "Extract project to root" || exit 0
+          git push
+          
